@@ -1,10 +1,11 @@
 import { describe, expect, it, vi } from 'vitest'
 import { TERMINAL_A2A_METHODS } from './terminal-a2a-methods'
-import * as terminalA2aIpc from '../../../../ipc/terminal-a2a'
+import { setA2ALinkBroadcaster } from '../../../../ipc/terminal-a2a-broadcast'
 
 describe('TERMINAL_A2A_METHODS', () => {
   it('defines terminal.a2aLink and broadcasts link event', async () => {
-    const broadcastSpy = vi.spyOn(terminalA2aIpc, 'broadcastA2ALink').mockImplementation(() => {})
+    const broadcastSpy = vi.fn()
+    setA2ALinkBroadcaster(broadcastSpy)
     const method = TERMINAL_A2A_METHODS.find((m) => m.name === 'terminal.a2aLink')
     expect(method).toBeDefined()
 
@@ -44,7 +45,7 @@ describe('TERMINAL_A2A_METHODS', () => {
       })
     )
 
-    broadcastSpy.mockRestore()
+    setA2ALinkBroadcaster(null)
   })
 
   it('dispatches to real terminal PTY when runtime has matching target', async () => {
@@ -55,7 +56,8 @@ describe('TERMINAL_A2A_METHODS', () => {
       ) => Promise<{ ok: boolean; id: string; delivered?: boolean; targetHandle?: string }>
     }
 
-    const broadcastSpy = vi.spyOn(terminalA2aIpc, 'broadcastA2ALink').mockImplementation(() => {})
+    const broadcastSpy = vi.fn()
+    setA2ALinkBroadcaster(broadcastSpy)
     const method = TERMINAL_A2A_METHODS.find((m) => m.name === 'terminal.a2aLink')
     const handler = (method as unknown as RpcMethodWithHandler).handler
 
@@ -146,6 +148,6 @@ describe('TERMINAL_A2A_METHODS', () => {
     expect(ambiguousRuntime.listTerminals).toHaveBeenCalledWith('id:session-b')
     expect(ambiguousSend).toHaveBeenCalledWith('pane-b', expect.objectContaining({ text: 'here' }))
 
-    broadcastSpy.mockRestore()
+    setA2ALinkBroadcaster(null)
   })
 })

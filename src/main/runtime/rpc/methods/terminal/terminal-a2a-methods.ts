@@ -1,5 +1,5 @@
 import { defineMethod } from '../../core'
-import { broadcastA2ALink } from '../../../../ipc/terminal-a2a'
+import { emitA2ALink } from '../../../../ipc/terminal-a2a-broadcast'
 import {
   resolveA2ADispatchTarget,
   type A2ALinkEvent
@@ -102,7 +102,7 @@ export const TERMINAL_A2A_METHODS = [
         error: errorMessage
       }
 
-      broadcastA2ALink(event)
+      emitA2ALink(event)
       return {
         ok: true,
         id,

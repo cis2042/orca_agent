@@ -1,5 +1,6 @@
 import { BrowserWindow, ipcMain } from 'electron'
 import { resolveA2ADispatchTarget, type A2ALinkEvent } from '../../shared/terminal-a2a-link'
+import { setA2ALinkBroadcaster } from './terminal-a2a-broadcast'
 
 export const TERMINAL_A2A_LINK_CHANNEL = 'terminal:a2a-link'
 
@@ -52,6 +53,7 @@ export function registerTerminalA2AHandlers(options?: {
   getWindows?: () => BrowserWindow[]
   getRuntime?: () => RuntimeTerminalBridgeLike | null | undefined
 }): void {
+  setA2ALinkBroadcaster((event) => broadcastA2ALink(event, { getWindows: options?.getWindows }))
   const ipc = options?.ipc ?? (ipcMain && typeof ipcMain.handle === 'function' ? ipcMain : null)
   if (!ipc) {
     return
